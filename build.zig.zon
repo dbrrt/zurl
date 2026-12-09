@@ -1,0 +1,16 @@
+.{
+    .name = .zurl,
+    .version = "0.0.0",
+    .fingerprint = 0x2ef1035872895edf,
+    .minimum_zig_version = "0.16.0",
+    .dependencies = .{
+        .bolt = .{
+            .path = "../bolt",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}

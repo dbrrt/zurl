@@ -1,0 +1,5 @@
+.zig-cache/
+zig-out/
+apps/site/node_modules/
+apps/site/dist/
+apps/site/.astro/

@@ -1,0 +1,58 @@
+---
+import CodeBlock from "../components/CodeBlock.astro";
+import DocsNav from "../components/DocsNav.astro";
+import Base from "../layouts/Base.astro";
+import { highlight } from "../lib/highlight";
+import {
+  fetchBody,
+  fetchCommand,
+  grpcCommand,
+  grpcFileCommand,
+  installCommand,
+  requestSample,
+  versionCommand,
+  versionLine,
+} from "../lib/samples";
+---
+
+<Base
+  title="Guide — zurl"
+  description="Build zurl, fetch one URL, and make one gRPC call."
+  mainClass="wrap guide"
+>
+  <DocsNav page="guide" />
+
+  <article class="prose">
+    <h1 class="sr-only">Guide</h1>
+
+    <h2 id="install">Install</h2>
+    <p>Zig 0.16.0 is required. The binary is <span class="mono">zig-out/bin/zurl</span>.</p>
+    <CodeBlock label="Shell" copy={installCommand} code={highlight(installCommand, "shell")} />
+
+    <h2 id="fetch">Fetch</h2>
+    <p>Pass one http or https URL. zurl writes the response body and exits 0.</p>
+    <CodeBlock label="Shell" copy={fetchCommand} code={highlight(fetchCommand, "shell")} />
+    <p>A server that answers <span class="mono">{fetchBody}</span> writes <span class="mono">{fetchBody}</span>. A 404 still writes its body. A redirect is written and is not followed.</p>
+    <p><span class="mono">{versionCommand}</span> prints <span class="mono">{versionLine}</span> and exits 0.</p>
+
+    <h3 id="request">The request</h3>
+    <p>The request is one GET. <span class="mono">Host</span>, <span class="mono">User-Agent: zurl/0.0.0</span>, and <span class="mono">Accept: */*</span> are sent. The fragment is not.</p>
+    <CodeBlock label="Request" copy={requestSample} code={highlight(requestSample, "shell")} />
+
+    <h2 id="grpc">gRPC</h2>
+    <p>Pass <span class="mono">--grpc</span> and a path of <span class="mono">/Service/Method</span>. zurl writes the reply message.</p>
+    <CodeBlock label="Shell" copy={grpcCommand} code={highlight(grpcCommand, "shell")} />
+    <p>The URL is http. A non-zero status still writes the message, then exits 22.</p>
+
+    <h3 id="message">The message</h3>
+    <p>Leave off <span class="mono">--grpc-body</span> to send an empty message. A file, <span class="mono">@file</span>, or <span class="mono">-</span> is the message.</p>
+    <CodeBlock label="Shell" copy={grpcFileCommand} code={highlight(grpcFileCommand, "shell")} />
+
+    <h2 id="rules">Rules</h2>
+    <p>One URL per run. An unknown flag exits 2 before a transfer starts.</p>
+    <p>http and https are the schemes. Another scheme exits 1. A username or password in the URL exits 3.</p>
+    <p>A completed response exits 0, including 404 and 302. The redirect target is not requested.</p>
+    <p>https checks the server against the system trust store. A rejected server exits 60 and writes no body.</p>
+    <p>zurl reads no config file, cookie jar, or proxy variables.</p>
+  </article>
+</Base>
