@@ -8,6 +8,7 @@ import {
   fetchCommand,
   grpcCommand,
   grpcFileCommand,
+  grpcMessage,
   installCommand,
   requestSample,
   versionCommand,
@@ -47,6 +48,7 @@ import {
     <h3 id="message">The message</h3>
     <p>Leave off <span class="mono">--grpc-body</span> to send an empty message. A file, <span class="mono">@file</span>, or <span class="mono">-</span> is the message.</p>
     <CodeBlock label="Shell" copy={grpcFileCommand} code={highlight(grpcFileCommand, "shell")} />
+    <CodeBlock label="msg.pb" copy={grpcMessage} code={highlight(grpcMessage, "text")} />
 
     <h2 id="rules">Rules</h2>
     <p>One URL per run. An unknown flag exits 2 before a transfer starts.</p>

@@ -234,7 +234,9 @@ html[data-nav-open] .burger .cross { display: inline; }
     min-height: 0;
   }
   .hero .proof { flex: 1; min-height: 0; }
-  .proof-body { flex: 1; min-height: 16rem; }
+  .proof-body { flex: 1; min-height: 0; }
+  .proof-stack { flex: 1; }
+  .proof-stack .block { flex: 1 1 auto; min-height: 0; }
   .proof .block { min-height: 0; }
   .proof pre { overflow: auto; }
 }
@@ -314,36 +316,76 @@ h1 {
 .proof-tabs {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  align-items: end;
   margin: 0;
-  padding: 0.65rem 0.75rem;
+  padding: 0.55rem 0.7rem 0;
   background: var(--surface-2);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
+  position: relative;
+  z-index: 1;
 }
 
 .proof-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 0 0 auto;
-  width: auto;
   margin: 0;
+  padding: 0.9rem 0.95rem 0.8rem;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 14px 14px 0 0;
   background: transparent;
-  color: var(--ink-soft);
-  font: 600 0.84rem/1.2 Inter, "Segoe UI", sans-serif;
-  padding: 0.35rem 0.8rem;
+  color: var(--muted);
+  font: 650 1.05rem/1 Inter, "Segoe UI", sans-serif;
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .proof-tab:hover { color: var(--ink); }
 
-.proof-tab[aria-selected="true"] {
-  background: var(--grad);
-  color: var(--on-accent);
+.proof-tab:not([aria-selected="true"]) + .proof-tab:not([aria-selected="true"])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 1.35rem;
+  background: var(--line-strong);
+  transform: translateY(-50%);
 }
 
-.proof-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.proof-tab[aria-selected="true"] {
+  z-index: 1;
+  color: var(--ink);
+  background: var(--panel);
+  border-color: var(--line-strong);
+  border-bottom-color: transparent;
+}
+
+.proof-tab[aria-selected="true"][data-dock]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--panel);
+}
+
+.proof-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.proof-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  background: var(--panel);
+}
+
+.proof-stack .block + .block { border-top: 1px solid var(--line); }
 
 .proof-body {
   display: grid;
@@ -375,6 +417,8 @@ h1 {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -524,7 +568,78 @@ h2 {
 }
 
 .section > .wrap > h2,
-.section > .wrap > .label { text-align: center; margin-inline: auto; }
+.section > .wrap > .section-lead,
+.section > .wrap > .label,
+.section > .wrap > .note { text-align: center; margin-inline: auto; }
+
+.section-lead {
+  max-width: 40rem;
+  margin: 0 auto 2rem;
+  font-size: 1.08rem;
+  color: var(--ink-soft);
+}
+
+.note { margin: 0.75rem auto 0; max-width: 46rem; color: var(--ink-soft); font-size: 0.92rem; }
+
+.table-scroll {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow-x: auto;
+}
+
+.bench .mob { display: none; }
+.bench tbody tr:last-child th,
+.bench tbody tr:last-child td { border-bottom: 0; }
+.bench th.ours,
+.bench td.ours { background: var(--ours); }
+.bench th,
+.bench td { white-space: nowrap; }
+
+.target {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+td.num-col,
+th.num-col { text-align: right; font-variant-numeric: tabular-nums; }
+
+.filter {
+  display: inline-grid;
+  grid-template-columns: 4.25rem 7.5ch;
+  align-items: center;
+  column-gap: 0.55rem;
+}
+
+.time {
+  display: inline-block;
+  min-width: 7.5ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.track {
+  width: 4.25rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #64748b;
+}
+
+.bench td.ours .track i { background: var(--grad); }
 
 .facts {
   display: grid;
@@ -623,6 +738,10 @@ html[data-theme="dark"] .fact-icon {
 }
 .prose p { max-width: 40rem; }
 .prose .block { margin: 0.7rem 0; }
+.prose pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .prose table { margin: 0.2rem 0 0.4rem; }
 .prose td, .prose th { white-space: normal; }
 
@@ -738,11 +857,31 @@ th {
   .proof-wrap { max-width: none; }
   .proof-body { grid-template-columns: minmax(0, 1fr); }
   .proof .block { height: 14rem; }
+  .proof-stack { height: auto; overflow: visible; }
+  .proof-stack .block { height: 14rem; flex: none; }
+  .proof-tab {
+    padding: 0.7rem 0.55rem 0.65rem;
+    font-size: 0.98rem;
+  }
   .proof .block.night { border-left: 0; border-top: 1px solid var(--line); }
   .proof pre { font-size: 0.74rem; line-height: 1.32; }
   .install-section { padding: 0.2rem 0 1rem; }
   .install-block { max-width: none; }
   .section { padding: 2.75rem 0; }
+  #benchmarks .wrap { width: 100%; }
+  #benchmarks .label,
+  #benchmarks h2,
+  #benchmarks .section-lead,
+  #benchmarks .note { padding-inline: 0.9rem; }
+  #benchmarks .table-scroll { border-radius: 0; border-inline: 0; overflow: hidden; }
+  #benchmarks .bench { table-layout: fixed; }
+  #benchmarks .bench th,
+  #benchmarks .bench td { padding: 0.45rem 0.4rem; white-space: normal; }
+  #benchmarks .bench th:first-child,
+  #benchmarks .bench td:first-child { width: 34%; }
+  #benchmarks .filter { grid-template-columns: 2.4rem minmax(0, 1fr); column-gap: 0.35rem; }
+  #benchmarks .time { min-width: 0; font-size: 0.72rem; }
+  #benchmarks .track { width: 2.4rem; }
   .facts { grid-template-columns: minmax(0, 1fr); margin-top: 1.5rem; gap: 0.75rem; }
   .facts li { min-height: 0; padding: 1.25rem 1.2rem 1.35rem; }
   .guide { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 0; }

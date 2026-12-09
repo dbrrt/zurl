@@ -1,4 +1,5 @@
 ---
+import BenchTable from "../components/BenchTable.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
@@ -10,6 +11,7 @@ import {
   grpcBody,
   grpcCommand,
   grpcFileCommand,
+  grpcMessage,
   installCommand,
   statusBody,
   statusCommand,
@@ -19,12 +21,12 @@ import {
 import { url } from "../lib/url";
 
 const previews = [
-  { id: "http", command: fetchCommand, output: fetchBody },
-  { id: "chunked", command: chunkedCommand, output: chunkedBody },
-  { id: "404", command: statusCommand, output: statusBody },
-  { id: "grpc", command: grpcCommand, output: grpcBody },
-  { id: "message", command: grpcFileCommand, output: grpcBody },
-  { id: "version", command: versionCommand, output: versionLine },
+  { id: "http", label: "HTTP", command: fetchCommand, output: fetchBody },
+  { id: "chunked", label: "Chunked", command: chunkedCommand, output: chunkedBody },
+  { id: "404", label: "404", command: statusCommand, output: statusBody },
+  { id: "grpc", label: "gRPC", command: grpcCommand, output: grpcBody },
+  { id: "message", label: "Message", command: grpcFileCommand, output: grpcBody, file: grpcMessage },
+  { id: "version", label: "Version", command: versionCommand, output: versionLine },
 ];
 ---
 
@@ -50,10 +52,11 @@ const previews = [
                     type="button"
                     role="tab"
                     data-proof-tab={preview.id}
+                    data-dock
                     aria-selected={index === 0 ? "true" : "false"}
                     tabindex={index === 0 ? 0 : -1}
                   >
-                    {preview.id}
+                    {preview.label}
                   </button>
                 ))
               }
@@ -61,7 +64,14 @@ const previews = [
             {
               previews.map((preview, index) => (
                 <div class="proof-body" data-proof-panel={preview.id} hidden={index !== 0}>
-                  <CodeBlock label="Command" copy={preview.command} code={highlight(preview.command, "shell")} />
+                  {preview.file ? (
+                    <div class="proof-stack">
+                      <CodeBlock label="Command" copy={preview.command} code={highlight(preview.command, "shell")} />
+                      <CodeBlock label="msg.pb" copy={preview.file} code={highlight(preview.file, "text")} />
+                    </div>
+                  ) : (
+                    <CodeBlock label="Command" copy={preview.command} code={highlight(preview.command, "shell")} />
+                  )}
                   <CodeBlock label="Standard output" copy={preview.output} code={highlight(preview.output, "text")} night />
                 </div>
               ))
@@ -84,6 +94,24 @@ const previews = [
       </div>
     </div>
   </div>
+
+  <section class="section" id="benchmarks">
+    <div class="wrap">
+      <p class="label">Benchmarks</p>
+      <h2>The gap is startup.</h2>
+      <p class="section-lead">ReleaseFast zurl and curl 8.7.1, loopback, stdout discarded, on an Apple M4 Pro. Times are p50.</p>
+      <BenchTable
+        rows={[
+          { name: "Spawn floor", zurl: "1.31 ms", curl: "1.31 ms" },
+          { name: "--version", zurl: "1.93 ms", curl: "5.49 ms" },
+          { name: "GET, 13 bytes", zurl: "2.19 ms", curl: "5.96 ms" },
+          { name: "GET, 8 MiB", zurl: "4.18 ms", curl: "7.87 ms" },
+          { name: "HTTPS, exit 60", zurl: "4.04 ms", curl: "10.01 ms" },
+        ]}
+      />
+      <p class="note">HTTPS exits 60 on an untrusted certificate. The 8 MiB body adds about 2 ms for both. curl <span class="mono">-k</span> on that server took 8.60 ms.</p>
+    </div>
+  </section>
 
   <section class="section" id="contract">
     <div class="wrap">

@@ -3,7 +3,7 @@ import CodeBlock from "../components/CodeBlock.astro";
 import DocsNav from "../components/DocsNav.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
-import { requestSample } from "../lib/samples";
+import { exitLines, flagsHelp, requestSample } from "../lib/samples";
 ---
 
 <Base
@@ -17,42 +17,12 @@ import { requestSample } from "../lib/samples";
     <h1 class="sr-only">Reference</h1>
 
     <h2 id="flags">Flags</h2>
-    <p>One invocation takes the flags below and one URL. <span class="mono">--</span> ends options, so a URL that starts with <span class="mono">-</span> can follow it.</p>
-    <table>
-      <thead>
-        <tr><th>Flag</th><th>What it does</th></tr>
-      </thead>
-      <tbody>
-        <tr><td><span class="mono">--help</span></td><td>Print the flags and exit 0.</td></tr>
-        <tr><td><span class="mono">--version</span></td><td>Print <span class="mono">zurl 0.0.0</span> and exit 0.</td></tr>
-        <tr><td><span class="mono">--grpc</span></td><td>One call. The path is <span class="mono">/Service/Method</span>.</td></tr>
-        <tr><td><span class="mono">--grpc-body</span></td><td>Read the message from a file, from <span class="mono">@file</span>, or from <span class="mono">-</span>.</td></tr>
-        <tr><td><span class="mono">--</span></td><td>Stop reading options. The next argument is the URL.</td></tr>
-        <tr><td>URL</td><td>One http or https address.</td></tr>
-      </tbody>
-    </table>
+    <p>One invocation takes these flags and one URL. <span class="mono">--</span> ends options, so a URL that starts with <span class="mono">-</span> can follow it.</p>
+    <CodeBlock label="zurl --help" copy={flagsHelp} code={highlight(flagsHelp, "shell")} />
 
     <h2 id="exit">Exit</h2>
     <p>Exit 0 means the transfer finished. Anything else prints one <span class="mono">zurl:</span> line. Success prints nothing.</p>
-    <table>
-      <thead>
-        <tr><th>Code</th><th>Line</th><th>When</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>0</td><td></td><td>The transfer finished.</td></tr>
-        <tr><td>1</td><td><span class="mono">unsupported scheme: …</span>, <span class="mono">out of memory</span>, or <span class="mono">grpc requires cleartext http</span></td><td>The scheme is not http or https, memory ran out, or gRPC was not given http.</td></tr>
-        <tr><td>2</td><td><span class="mono">no URL</span>, <span class="mono">extra argument</span>, <span class="mono">unknown option: …</span>, <span class="mono">--grpc-body requires a file</span>, or <span class="mono">--grpc-body requires --grpc</span></td><td>The arguments are not one run.</td></tr>
-        <tr><td>3</td><td><span class="mono">malformed URL</span>, <span class="mono">authentication in the URL is not supported</span>, or <span class="mono">grpc path must be /Service/Method</span></td><td>The URL cannot be used.</td></tr>
-        <tr><td>6</td><td><span class="mono">could not resolve host</span></td><td>The host did not resolve.</td></tr>
-        <tr><td>7</td><td><span class="mono">could not connect</span></td><td>The connection failed.</td></tr>
-        <tr><td>22</td><td><span class="mono">grpc status …</span></td><td>The gRPC status was not 0. The message is still written.</td></tr>
-        <tr><td>23</td><td><span class="mono">write error</span></td><td>Standard output could not be written.</td></tr>
-        <tr><td>26</td><td><span class="mono">failed to read payload</span></td><td>The message file could not be read.</td></tr>
-        <tr><td>35</td><td><span class="mono">TLS handshake failed</span></td><td>https could not be completed.</td></tr>
-        <tr><td>56</td><td><span class="mono">transfer closed early</span>, <span class="mono">grpc response had no status</span>, or <span class="mono">grpc message is too long</span></td><td>The transfer stopped early.</td></tr>
-        <tr><td>60</td><td><span class="mono">certificate verify failed</span></td><td>The server was not in the system trust store. No body is written.</td></tr>
-      </tbody>
-    </table>
+    <CodeBlock label="Exit" copy={exitLines} code={highlight(exitLines, "text")} />
 
     <h2 id="request">Request</h2>
     <p>One GET on HTTP/1.1. The default port stays off <span class="mono">Host</span>. A non-default port is included. An empty path is <span class="mono">/</span>. The query is sent. The fragment is not.</p>

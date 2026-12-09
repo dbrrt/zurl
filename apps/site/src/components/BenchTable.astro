@@ -1,0 +1,55 @@
+---
+interface Row {
+  name: string;
+  zurl: string;
+  curl: string;
+}
+
+interface Props {
+  rows: Row[];
+}
+
+const { rows } = Astro.props;
+
+function ms(value: string): number {
+  return Number.parseFloat(value);
+}
+
+function width(value: string, baseline: string): string {
+  const pace = ms(baseline) / ms(value);
+  return `${Math.max(8, Math.min(100, Math.round(pace * 100)))}%`;
+}
+---
+
+<div class="table-scroll">
+  <table class="bench">
+    <thead>
+      <tr>
+        <th>Workload</th>
+        <th class="num-col ours">zurl</th>
+        <th class="num-col">curl</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr>
+            <th scope="row"><span class="target">{row.name}</span></th>
+            <td class="num-col ours">
+              <span class="filter">
+                <span class="track"><i style={`width: ${width(row.zurl, row.zurl)}`} /></span>
+                <span class="time">{row.zurl}</span>
+              </span>
+            </td>
+            <td class="num-col">
+              <span class="filter">
+                <span class="track"><i style={`width: ${width(row.curl, row.zurl)}`} /></span>
+                <span class="time">{row.curl}</span>
+              </span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
