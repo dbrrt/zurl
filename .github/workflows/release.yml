@@ -1,0 +1,218 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-macos
+            asset: aarch64-macos
+            bin: zurl
+            kind: tar
+            smoke: native
+          - os: macos-latest
+            target: x86_64-macos
+            asset: x86_64-macos
+            bin: zurl
+            kind: tar
+            smoke: rosetta
+          - os: ubuntu-latest
+            target: x86_64-linux-musl
+            asset: x86_64-linux
+            bin: zurl
+            kind: tar
+            smoke: native
+          - os: ubuntu-latest
+            target: aarch64-linux-musl
+            asset: aarch64-linux
+            bin: zurl
+            kind: tar
+            smoke: none
+          - os: ubuntu-latest
+            target: x86_64-windows-gnu
+            asset: x86_64-windows
+            bin: zurl.exe
+            kind: zip
+            smoke: none
+          - os: ubuntu-latest
+            target: aarch64-windows-gnu
+            asset: aarch64-windows
+            bin: zurl.exe
+            kind: zip
+            smoke: none
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: zurl
+
+      - uses: actions/checkout@v7
+        with:
+          repository: dbrrt/bolt
+          path: bolt
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Build
+        working-directory: zurl
+        run: |
+          set -euo pipefail
+          prefix="${RUNNER_TEMP}/prefix"
+          stage="${RUNNER_TEMP}/stage"
+          mkdir -p "$stage"
+          zig build -Doptimize=ReleaseSafe -Dstrip=true -Dtarget="${{ matrix.target }}" --prefix "$prefix"
+          bin="$prefix/bin/${{ matrix.bin }}"
+          file "$bin"
+          python3 - "$bin" "${{ matrix.asset }}" << 'PY'
+          import pathlib, struct, sys
+          path, kind = sys.argv[1], sys.argv[2]
+          data = pathlib.Path(path).read_bytes()
+          if kind.endswith("-macos"):
+              magic, cpu = struct.unpack_from("<II", data, 0)
+              if magic != 0xFEEDFACF:
+                  raise SystemExit(f"not a 64-bit Mach-O: {magic:#x}")
+              expected = 0x0100000C if kind.startswith("aarch64-") else 0x01000007
+              if cpu != expected:
+                  raise SystemExit(f"unexpected Mach-O cpu {cpu:#x}")
+          elif kind.endswith("-linux"):
+              if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+                  raise SystemExit("not a 64-bit little-endian ELF")
+              machine = struct.unpack_from("<H", data, 18)[0]
+              expected = 183 if kind.startswith("aarch64-") else 62
+              if machine != expected:
+                  raise SystemExit(f"unexpected ELF machine {machine}")
+              phoff = struct.unpack_from("<Q", data, 32)[0]
+              phentsize = struct.unpack_from("<H", data, 54)[0]
+              phnum = struct.unpack_from("<H", data, 56)[0]
+              for index in range(phnum):
+                  p_type = struct.unpack_from("<I", data, phoff + index * phentsize)[0]
+                  if p_type == 3:
+                      raise SystemExit("linux binary is dynamically linked")
+          elif kind.endswith("-windows"):
+              if data[:2] != b"MZ":
+                  raise SystemExit("not a PE executable")
+              pe = struct.unpack_from("<I", data, 0x3C)[0]
+              if data[pe:pe + 4] != b"PE\0\0":
+                  raise SystemExit("not a PE executable")
+              machine = struct.unpack_from("<H", data, pe + 4)[0]
+              expected = 0xAA64 if kind.startswith("aarch64-") else 0x8664
+              if machine != expected:
+                  raise SystemExit(f"unexpected PE machine {machine:#x}")
+          else:
+              raise SystemExit(f"unknown asset {kind}")
+          PY
+          version="${GITHUB_REF_NAME#v}"
+          case "${{ matrix.smoke }}" in
+            native)
+              test "$("$bin" --version)" = "zurl ${version}"
+              portfile="${RUNNER_TEMP}/zurl-port"
+              rm -f "$portfile"
+              python3 - "$portfile" << 'PY' &
+          import sys
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          class H(BaseHTTPRequestHandler):
+              def do_GET(self):
+                  body = b"hi"
+                  self.send_response(200)
+                  self.send_header("Content-Length", "2")
+                  self.end_headers()
+                  self.wfile.write(body)
+              def log_message(self, *args):
+                  return
+          path = sys.argv[1]
+          httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+          with open(path, "w", encoding="utf-8") as handle:
+              handle.write(str(httpd.server_address[1]))
+          httpd.handle_request()
+          PY
+              for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+                [ -s "$portfile" ] && break
+                sleep 0.1
+              done
+              test -s "$portfile"
+              port="$(cat "$portfile")"
+              test "$("$bin" "http://127.0.0.1:${port}/")" = "hi"
+              ;;
+            rosetta)
+              if arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
+                test "$(arch -x86_64 "$bin" --version)" = "zurl ${version}"
+              fi
+              ;;
+          esac
+          archive="zurl-${version}-${{ matrix.asset }}"
+          if [ "${{ matrix.kind }}" = "zip" ]; then
+            (cd "$prefix/bin" && zip "${stage}/${archive}.zip" "${{ matrix.bin }}")
+          else
+            chmod +x "$bin"
+            tar -C "$prefix/bin" -czf "${stage}/${archive}.tar.gz" "${{ matrix.bin }}"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ runner.temp }}/stage/*
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(*.tar.gz *.zip)
+          test "${#files[@]}" -eq 6
+          sha256sum "${files[@]}" | tee SHA256SUMS
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          notes="${RUNNER_TEMP}/notes.md"
+          {
+            echo "Downloads for macOS, Linux, and Windows. Linux binaries are statically linked. Each archive contains \`zurl\` or \`zurl.exe\`."
+            echo
+            echo "| Platform | Archive |"
+            echo "| --- | --- |"
+            echo "| macOS Apple Silicon | \`zurl-${version}-aarch64-macos.tar.gz\` |"
+            echo "| macOS Intel | \`zurl-${version}-x86_64-macos.tar.gz\` |"
+            echo "| Linux x86_64 | \`zurl-${version}-x86_64-linux.tar.gz\` |"
+            echo "| Linux arm64 | \`zurl-${version}-aarch64-linux.tar.gz\` |"
+            echo "| Windows x86_64 | \`zurl-${version}-x86_64-windows.zip\` |"
+            echo "| Windows arm64 | \`zurl-${version}-aarch64-windows.zip\` |"
+          } > "$notes"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$tag" dist/* --repo "$GITHUB_REPOSITORY" --title "zurl ${tag}" --notes-file "$notes"
+          fi
