@@ -1,4 +1,5 @@
 import { version } from "./version";
+import { releases } from "./downloads";
 
 export const installCommand = `git clone https://github.com/dbrrt/zurl.git
 cd zurl
@@ -68,3 +69,42 @@ export const exitLines = ` 0
 export const versionCommand = "zurl --version";
 
 export const versionLine = `zurl ${version}`;
+
+const releaseBase = `${releases}/download/v${version}`;
+
+export const installTabs = [
+  {
+    id: "macos",
+    label: "macOS",
+    shell: "Shell",
+    command: `arch=$(uname -m | sed s/arm64/aarch64/)
+file=zurl-${version}-$arch-macos.tar.gz
+curl -LO ${releaseBase}/$file
+curl -LO ${releaseBase}/SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+tar -xzf $file`,
+  },
+  {
+    id: "linux",
+    label: "Linux",
+    shell: "Shell",
+    command: `arch=$(uname -m)
+file=zurl-${version}-$arch-linux.tar.gz
+curl -LO ${releaseBase}/$file
+curl -LO ${releaseBase}/SHA256SUMS
+sha256sum -c SHA256SUMS --ignore-missing
+tar -xzf $file`,
+  },
+  {
+    id: "windows",
+    label: "Windows",
+    shell: "PowerShell",
+    command: `$file = "zurl-${version}-x86_64-windows.zip"
+Invoke-WebRequest ${releaseBase}/$file -OutFile $file
+Invoke-WebRequest ${releaseBase}/SHA256SUMS -OutFile SHA256SUMS
+(Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
+Select-String $file SHA256SUMS
+Expand-Archive $file -DestinationPath .`,
+  },
+  { id: "source", label: "Source", shell: "Shell", command: installCommand },
+];
