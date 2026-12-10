@@ -105,7 +105,7 @@ test "version help and unknown flags" {
     var stdout: std.Io.Writer = .fixed(&out_buf);
     var stderr: std.Io.Writer = .fixed(&err_buf);
     try std.testing.expectEqual(@as(u8, 0), execute(io, gpa, &.{ "zurl", "--version" }, &stdout, &stderr));
-    try std.testing.expectEqualStrings("zurl 0.0.0\n", stdout.buffered());
+    try std.testing.expectEqualStrings(options.version_line, stdout.buffered());
     try std.testing.expectEqual(@as(usize, 0), stderr.buffered().len);
 
     stdout = .fixed(&out_buf);

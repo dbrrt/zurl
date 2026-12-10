@@ -1,3 +1,5 @@
+import { version } from "./version";
+
 export const installCommand = `git clone https://github.com/dbrrt/zurl.git
 cd zurl
 zig build -Doptimize=ReleaseSafe`;
@@ -28,7 +30,7 @@ export const grpcMessage = `// name: World
 
 export const requestSample = `GET /a HTTP/1.1
 Host: example.com
-User-Agent: zurl/0.0.0
+User-Agent: zurl/${version}
 Accept: */*`;
 
 export const flagsHelp = `zurl [--help] [--version] [--grpc] [--grpc-body FILE] [--] URL
@@ -65,4 +67,4 @@ export const exitLines = ` 0
 
 export const versionCommand = "zurl --version";
 
-export const versionLine = "zurl 0.0.0";
+export const versionLine = `zurl ${version}`;

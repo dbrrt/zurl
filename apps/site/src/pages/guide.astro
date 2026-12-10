@@ -4,6 +4,7 @@ import DocsNav from "../components/DocsNav.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
 import { url } from "../lib/url";
+import { version } from "../lib/version";
 import {
   fetchBody,
   fetchCommand,
@@ -39,7 +40,7 @@ import {
     <p><span class="mono">{versionCommand}</span> prints <span class="mono">{versionLine}</span> and exits 0.</p>
 
     <h3 id="request">The request</h3>
-    <p>The request is one GET. <span class="mono">Host</span>, <span class="mono">User-Agent: zurl/0.0.0</span>, and <span class="mono">Accept: */*</span> are sent. The fragment is not.</p>
+    <p>The request is one GET. <span class="mono">Host</span>, <span class="mono">User-Agent: zurl/{version}</span>, and <span class="mono">Accept: */*</span> are sent. The fragment is not.</p>
     <CodeBlock label="Request" copy={requestSample} code={highlight(requestSample, "shell")} />
 
     <h2 id="grpc">gRPC</h2>

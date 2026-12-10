@@ -1,12 +1,13 @@
 ---
 import { isCurrent, url } from "../lib/url";
+import { version } from "../lib/version";
 
 const download = isCurrent(Astro.url.pathname, "download/");
 ---
 
 <footer class="foot">
   <div class="wrap foot-inner">
-    <span>zurl 0.0.0</span>
+    <span>zurl {version}</span>
     <a href={url("download/")} aria-current={download ? "page" : undefined}>Download</a>
     <a href="https://github.com/dbrrt/zurl">GitHub</a>
   </div>

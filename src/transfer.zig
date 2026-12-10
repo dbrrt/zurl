@@ -358,37 +358,37 @@ fn expectRequest(url: []const u8, expected: []const u8, port: u16, tls: bool) !v
 test "request bytes match the fetch contract" {
     try expectRequest(
         "http://example.com/a/b?x=1#frag",
-        "GET /a/b?x=1 HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET /a/b?x=1 HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         80,
         false,
     );
     try expectRequest(
         "http://example.com",
-        "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         80,
         false,
     );
     try expectRequest(
         "http://example.com:8080/a",
-        "GET /a HTTP/1.1\r\nHost: example.com:8080\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET /a HTTP/1.1\r\nHost: example.com:8080\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         8080,
         false,
     );
     try expectRequest(
         "https://example.com/a",
-        "GET /a HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET /a HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         443,
         true,
     );
     try expectRequest(
         "HTTP://example.com/",
-        "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         80,
         false,
     );
     try expectRequest(
         "http://[::1]:8080/a",
-        "GET /a HTTP/1.1\r\nHost: [::1]:8080\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n",
+        "GET /a HTTP/1.1\r\nHost: [::1]:8080\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n",
         8080,
         false,
     );
@@ -499,7 +499,7 @@ test "listener checks" {
     const served = serve.await(io);
     try served;
 
-    const expected = try std.fmt.allocPrint(gpa, "GET /a/b?x=1 HTTP/1.1\r\nHost: 127.0.0.1:{d}\r\nUser-Agent: zurl/0.0.0\r\nAccept: */*\r\n\r\n", .{fixture.port});
+    const expected = try std.fmt.allocPrint(gpa, "GET /a/b?x=1 HTTP/1.1\r\nHost: 127.0.0.1:{d}\r\nUser-Agent: zurl/0.0.1\r\nAccept: */*\r\n\r\n", .{fixture.port});
     defer gpa.free(expected);
     try std.testing.expectEqualStrings(expected, request[0..request_len]);
     try std.testing.expectEqual(@as(u8, 0), exit.code);

@@ -1,3 +1,5 @@
+import { version } from "./version";
+
 const product = "Pass one URL and zurl writes the response body.";
 
 /** Absolute public URL for this page, without a query string or hash. */
@@ -39,7 +41,7 @@ export function structuredData(input: {
         url: input.home,
         codeRepository: "https://github.com/dbrrt/zurl",
         programmingLanguage: { "@type": "ComputerLanguage", name: "Zig" },
-        version: "0.0.0",
+        version,
       },
       {
         "@type": "WebPage",

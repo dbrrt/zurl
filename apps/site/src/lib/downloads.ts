@@ -1,4 +1,6 @@
-export const releaseVersion = "0.0.0";
+import { version as releaseVersion } from "./version";
+
+export { releaseVersion };
 
 const tag = `v${releaseVersion}`;
 const prefix = `https://github.com/dbrrt/zurl/releases/download/${tag}`;

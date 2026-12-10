@@ -1,6 +1,6 @@
 const std = @import("std");
 
-pub const version = "0.0.0";
+pub const version = "0.0.1";
 
 pub const version_line = "zurl " ++ version ++ "\n";
 
