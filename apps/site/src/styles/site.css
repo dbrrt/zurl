@@ -24,6 +24,7 @@
   --focus: #5468ff;
   --nav: #444950;
   --grad: #5468ff;
+  --button: #4e62f0;
   --on-accent: #ffffff;
   --chip: #ebedf0;
   --chip-hover: #dfe3e8;
@@ -270,7 +271,7 @@ h1 {
   padding: 0.45rem 1.15rem;
   border-radius: 999px;
   border: 1px solid transparent;
-  background: var(--grad);
+  background: var(--button);
   color: var(--on-accent);
   text-decoration: none;
   font-weight: 600;
