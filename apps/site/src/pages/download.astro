@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import OsLogo from "../components/OsLogo.astro";
-import { checksums, platforms, releaseVersion } from "../lib/downloads";
+import { checksums, platforms, releases, releaseVersion } from "../lib/downloads";
 import { url } from "../lib/url";
 
 function fileParts(file: string): string[] {
@@ -53,5 +53,8 @@ function fileParts(file: string): string[] {
   </ul>
   <p class="note">
     Check the archive against <a href={checksums}>SHA256SUMS</a>. <br class="note-break" /><a href={url("guide/#install")}>Build from source</a> with Zig 0.16.0.
+  </p>
+  <p class="note releases">
+    <a href={releases}>Previous releases</a>
   </p>
 </Base>

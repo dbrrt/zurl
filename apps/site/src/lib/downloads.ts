@@ -3,7 +3,9 @@ import { version as releaseVersion } from "./version";
 export { releaseVersion };
 
 const tag = `v${releaseVersion}`;
-const prefix = `https://github.com/dbrrt/zurl/releases/download/${tag}`;
+const repo = "https://github.com/dbrrt/zurl";
+export const releases = `${repo}/releases`;
+const prefix = `${releases}/download/${tag}`;
 
 export interface Archive {
   label: string;
