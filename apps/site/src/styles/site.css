@@ -609,11 +609,13 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
     justify-content: center;
     gap: 0.85rem;
     margin: 0 0 0.85rem;
+    container-type: size;
   }
 
   .downloads .os-logo {
-    width: clamp(5.5rem, 38cqh, 15rem);
-    height: clamp(5.5rem, 38cqh, 15rem);
+    --logo: max(3.25rem, min(15rem, 72cqmin, 100cqh - 3.6rem));
+    width: var(--logo);
+    height: var(--logo);
   }
 }
 
@@ -637,9 +639,11 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
 .downloads .dl {
   display: flex;
   align-items: center;
+  justify-content: center;
+  position: relative;
   gap: 0.75rem;
   min-width: 0;
-  padding: 0.75rem 0.85rem;
+  padding: 0.75rem 2.15rem;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--surface);
@@ -659,14 +663,18 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
 .downloads .dl-copy {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.15rem;
   min-width: 0;
-  flex: 1;
+  flex: 0 1 auto;
+  text-align: center;
 }
 
 .downloads .dl-name { font-weight: 600; }
 
 .downloads .dl-icon {
+  position: absolute;
+  right: 0.85rem;
   width: 1.15rem;
   height: 1.15rem;
   flex: none;
