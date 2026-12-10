@@ -518,14 +518,19 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
 
 .download .lead,
 .download .note {
-  max-width: 36rem;
-  margin: 0.85rem auto 0;
+  max-width: 38rem;
+  margin: 0.9rem auto 0;
   text-align: center;
   color: var(--ink-soft);
 }
 
-.download .note { margin-top: 0.45rem; }
-.downloads + .note { margin-top: 1.35rem; }
+.download .keep { white-space: nowrap; }
+
+@media (min-width: 761px) {
+  .download .note-break { display: none; }
+}
+
+.downloads + .note { margin-top: 1.5rem; }
 
 .downloads {
   display: grid;
@@ -553,6 +558,28 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
     0 22px 40px -22px rgba(15, 23, 42, 0.18);
 }
 
+.downloads .os {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.2rem;
+}
+
+.downloads .os-logo {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  flex: none;
+  color: var(--ink);
+}
+
+.downloads .os-logo svg {
+  width: 1.45rem;
+  height: 1.45rem;
+  display: block;
+}
+
 .downloads h2 {
   margin: 0;
   font-size: 1.15rem;
@@ -560,44 +587,67 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
   letter-spacing: -0.02em;
 }
 
-.downloads .hint {
-  margin: -0.25rem 0 0.15rem;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-}
-
 .downloads .dl {
   display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  align-items: center;
+  gap: 0.75rem;
   min-width: 0;
-  padding: 0.7rem 0.8rem;
+  padding: 0.75rem 0.85rem;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .downloads .dl:hover {
   border-color: rgba(84, 104, 255, 0.55);
+  background: var(--band);
   color: var(--ink);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -14px rgba(15, 23, 42, 0.45);
 }
 
-.downloads .dl span:first-child { font-weight: 600; }
+.downloads .dl-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.downloads .dl-name { font-weight: 600; }
+
+.downloads .dl-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: none;
+  color: var(--teal);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .downloads .file {
+  min-width: 0;
   font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   font-size: 0.72rem;
   line-height: 1.35;
-  color: var(--muted);
-  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  overflow-wrap: break-word;
 }
 
 html[data-theme="dark"] .downloads li {
   background: linear-gradient(160deg, #181a2e 0%, #16182c 60%, #15172a 100%);
   border-color: rgba(148, 163, 184, 0.16);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px -10px rgba(0, 0, 0, 0.5), 0 22px 40px -22px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme="dark"] .downloads .dl:hover {
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.65);
 }
 
 .terminal {
@@ -967,7 +1017,7 @@ th {
   .proof .block.night { border-left: 0; border-top: 1px solid var(--line); }
   .proof pre { font-size: 0.74rem; line-height: 1.32; }
   .download { padding: 1.6rem 0 2.5rem; }
-  .download h1 { font-size: 2.05rem; }
+  .download h1 { font-size: 1.85rem; }
   .downloads { grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
   .install-section { padding: 0.2rem 0 1rem; }
   .install-block { max-width: none; }

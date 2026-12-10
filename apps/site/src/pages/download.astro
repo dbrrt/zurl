@@ -1,32 +1,57 @@
 ---
 import Base from "../layouts/Base.astro";
+import OsLogo from "../components/OsLogo.astro";
 import { checksums, platforms, releaseVersion } from "../lib/downloads";
 import { url } from "../lib/url";
+
+function fileParts(file: string): string[] {
+  return file.split(/(?<=-)/);
+}
 ---
 
 <Base
   title="Download — zurl"
-  description={`Download zurl ${releaseVersion} for macOS, Linux, and Windows.`}
+  description={`Download the zurl ${releaseVersion} binary for macOS, Linux, and Windows.`}
   mainClass="wrap download"
 >
   <h1>Download zurl {releaseVersion}</h1>
-  <p class="lead">Pick the archive for this machine.</p>
+  <p class="lead">
+    Each archive contains one binary, <span class="keep"><span class="mono">zurl</span> or <span class="mono">zurl.exe</span></span>.<br />
+    Linux builds are statically linked.
+  </p>
   <ul class="downloads">
     {
       platforms.map((platform) => (
         <li>
-          <h2>{platform.name}</h2>
-          {platform.note && <p class="hint">{platform.note}</p>}
+          <div class="os">
+            <OsLogo name={platform.name} />
+            <h2>{platform.name}</h2>
+          </div>
           {platform.archives.map((item) => (
             <a class="dl" href={item.href}>
-              <span>{item.label}</span>
-              <span class="file">{item.file}</span>
+              <span class="dl-copy">
+                <span class="dl-name">{item.label}</span>
+                <span class="file">
+                  {fileParts(item.file).map((part, index) => (
+                    <span>
+                      {index > 0 && <wbr />}
+                      {part}
+                    </span>
+                  ))}
+                </span>
+              </span>
+              <svg class="dl-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3.5v11" />
+                <path d="m7 11 5 5 5-5" />
+                <path d="M5 20.5h14" />
+              </svg>
             </a>
           ))}
         </li>
       ))
     }
   </ul>
-  <p class="note">Each archive contains <span class="mono">zurl</span> or <span class="mono">zurl.exe</span>. <a href={checksums}>SHA256SUMS</a> lists the archive hashes.</p>
-  <p class="note"><a href={url("guide/#install")}>Build from source</a> with Zig 0.16.0.</p>
+  <p class="note">
+    Check the archive against <a href={checksums}>SHA256SUMS</a>. <br class="note-break" /><a href={url("guide/#install")}>Build from source</a> with Zig 0.16.0.
+  </p>
 </Base>

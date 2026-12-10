@@ -25,9 +25,20 @@ jobs:
           repository: dbrrt/bolt
           path: bolt
 
-      - uses: mlugg/setup-zig@v2
-        with:
-          version: 0.16.0
+      - name: Install Zig
+        run: |
+          set -euo pipefail
+          version=0.16.0
+          case "$(uname -s)-$(uname -m)" in
+            Linux-x86_64) triple=x86_64-linux ;;
+            Linux-aarch64) triple=aarch64-linux ;;
+            Darwin-arm64) triple=aarch64-macos ;;
+            Darwin-x86_64) triple=x86_64-macos ;;
+            *) echo "unsupported runner $(uname -s)-$(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="zig-${triple}-${version}"
+          curl -fsSL "https://ziglang.org/download/${version}/${archive}.tar.xz" | tar -xJ -C "${RUNNER_TEMP}"
+          echo "${RUNNER_TEMP}/${archive}" >> "${GITHUB_PATH}"
 
       - working-directory: zurl
         run: zig build test

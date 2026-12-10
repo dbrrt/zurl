@@ -13,7 +13,6 @@ export interface Archive {
 
 export interface Platform {
   name: string;
-  note?: string;
   archives: Archive[];
 }
 
@@ -31,17 +30,16 @@ export const platforms: Platform[] = [
   },
   {
     name: "Linux",
-    note: "Statically linked.",
     archives: [
       archive("x86_64", `zurl-${releaseVersion}-x86_64-linux.tar.gz`),
-      archive("arm64", `zurl-${releaseVersion}-aarch64-linux.tar.gz`),
+      archive("ARM64", `zurl-${releaseVersion}-aarch64-linux.tar.gz`),
     ],
   },
   {
     name: "Windows",
     archives: [
       archive("x86_64", `zurl-${releaseVersion}-x86_64-windows.zip`),
-      archive("arm64", `zurl-${releaseVersion}-aarch64-windows.zip`),
+      archive("ARM64", `zurl-${releaseVersion}-aarch64-windows.zip`),
     ],
   },
 ];
