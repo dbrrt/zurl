@@ -671,8 +671,7 @@ h2 {
 
 .section > .wrap > h2,
 .section > .wrap > .section-lead,
-.section > .wrap > .label,
-.section > .wrap > .note { text-align: center; margin-inline: auto; }
+.section > .wrap > .label { text-align: center; margin-inline: auto; }
 
 .section-lead {
   max-width: 40rem;
@@ -976,8 +975,7 @@ th {
   #benchmarks .wrap { width: 100%; }
   #benchmarks .label,
   #benchmarks h2,
-  #benchmarks .section-lead,
-  #benchmarks .note { padding-inline: 0.9rem; }
+  #benchmarks .section-lead { padding-inline: 0.9rem; }
   #benchmarks .table-scroll { border-radius: 0; border-inline: 0; overflow: hidden; }
   #benchmarks .bench { table-layout: fixed; }
   #benchmarks .bench th,
