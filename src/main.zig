@@ -139,3 +139,76 @@ test "version help and unknown flags" {
     try std.testing.expectEqual(@as(u8, 2), execute(io, gpa, &.{ "zurl", "--grpc-body", "a", "http://127.0.0.1/" }, &stdout, &stderr));
     try std.testing.expectEqualStrings("zurl: --grpc-body requires --grpc\n", stderr.buffered());
 }
+
+test "execute reports the transfer and a failed write" {
+    const io = std.testing.io;
+    const gpa = std.testing.allocator;
+    var out_buf: [1024]u8 = undefined;
+    var err_buf: [256]u8 = undefined;
+    var stdout: std.Io.Writer = .fixed(&out_buf);
+    var stderr: std.Io.Writer = .fixed(&err_buf);
+
+    try std.testing.expectEqual(@as(u8, 1), execute(io, gpa, &.{ "zurl", "ftp://example.com/a" }, &stdout, &stderr));
+    try std.testing.expectEqualStrings("zurl: unsupported scheme: ftp\n", stderr.buffered());
+    try std.testing.expectEqual(@as(usize, 0), stdout.buffered().len);
+
+    stdout = .fixed(&out_buf);
+    stderr = .fixed(&err_buf);
+    try std.testing.expectEqual(@as(u8, 7), execute(io, gpa, &.{ "zurl", "http://127.0.0.1:1/" }, &stdout, &stderr));
+    try std.testing.expectEqualStrings("zurl: could not connect\n", stderr.buffered());
+
+    stdout = .fixed(&out_buf);
+    stderr = .fixed(&err_buf);
+    try std.testing.expectEqual(@as(u8, 1), execute(io, gpa, &.{ "zurl", "--grpc", "https://127.0.0.1/Greeter/SayHello" }, &stdout, &stderr));
+    try std.testing.expectEqualStrings("zurl: grpc requires cleartext http\n", stderr.buffered());
+
+    stdout = .fixed(&out_buf);
+    stderr = .fixed(&err_buf);
+    try std.testing.expectEqual(@as(u8, 26), execute(io, gpa, &.{ "zurl", "--grpc", "--grpc-body", "no-such-zurl-grpc-body", "http://127.0.0.1/Greeter/SayHello" }, &stdout, &stderr));
+    try std.testing.expectEqualStrings("zurl: failed to read payload\n", stderr.buffered());
+
+    var none: [0]u8 = .{};
+    var stdout_fail: std.Io.Writer = .fixed(&none);
+    stderr = .fixed(&err_buf);
+    try std.testing.expectEqual(@as(u8, 23), execute(io, gpa, &.{ "zurl", "--help" }, &stdout_fail, &stderr));
+    try std.testing.expectEqualStrings("zurl: write error\n", stderr.buffered());
+
+    var stderr_fail: std.Io.Writer = .fixed(&none);
+    stdout = .fixed(&out_buf);
+    try std.testing.expectEqual(@as(u8, 7), execute(io, gpa, &.{ "zurl", "http://127.0.0.1:1/" }, &stdout, &stderr_fail));
+
+    const address: std.Io.net.IpAddress = .{ .ip4 = .loopback(0) };
+    var server = try address.listen(io, .{});
+    defer server.deinit(io);
+    const port = server.socket.address.getPort();
+    var serve = try io.concurrent(replyHi, .{ io, &server });
+    const url = try std.fmt.allocPrint(gpa, "http://127.0.0.1:{d}/", .{port});
+    defer gpa.free(url);
+    stdout = .fixed(&out_buf);
+    stderr = .fixed(&err_buf);
+    const code = execute(io, gpa, &.{ "zurl", url }, &stdout, &stderr);
+    try serve.await(io);
+    try std.testing.expectEqual(@as(u8, 0), code);
+    try std.testing.expectEqualStrings("hi", stdout.buffered());
+    try std.testing.expectEqual(@as(usize, 0), stderr.buffered().len);
+}
+
+fn replyHi(io: std.Io, server: *std.Io.net.Server) !void {
+    const stream = try server.accept(io);
+    defer stream.close(io);
+    var read_buf: [2048]u8 = undefined;
+    var reader = stream.reader(io, &read_buf);
+    var parser: std.http.HeadParser = .{};
+    var head_len: usize = 0;
+    while (parser.state != .finished) {
+        const buffered = reader.interface.buffered();
+        const consumed = parser.feed(buffered[head_len..]);
+        head_len += consumed;
+        if (parser.state == .finished) break;
+        try reader.interface.fillMore();
+    }
+    var write_buf: [256]u8 = undefined;
+    var writer = stream.writer(io, &write_buf);
+    try writer.interface.writeAll("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi");
+    try writer.interface.flush();
+}

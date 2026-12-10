@@ -1,0 +1,96 @@
+name: Coverage
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - .github/coverage.json
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: zurl
+
+      - uses: actions/checkout@v7
+        with:
+          repository: dbrrt/bolt
+          path: bolt
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - name: Install kcov
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends kcov
+
+      - name: Run tests under kcov
+        working-directory: zurl
+        run: zig build coverage
+
+      - name: Write the coverage badge
+        working-directory: zurl
+        run: |
+          python3 << 'PY'
+          import json
+          from pathlib import Path
+
+          reports = list(Path("kcov-output").rglob("coverage.json"))
+          if not reports:
+              raise SystemExit("kcov wrote no coverage.json")
+
+          def load(path):
+              return json.loads(path.read_text())
+
+          summary = max(reports, key=lambda path: int(load(path).get("total_lines") or 0))
+          data = load(summary)
+          files = [
+              item for item in data.get("files") or []
+              if "/zurl/src/" in str(item.get("file", ""))
+          ]
+          if files:
+              covered = sum(int(item.get("covered_lines") or 0) for item in files)
+              total = sum(int(item.get("total_lines") or 0) for item in files)
+          else:
+              covered = int(data.get("covered_lines") or 0)
+              total = int(data.get("total_lines") or 0)
+          if total == 0 or covered == 0:
+              raise SystemExit(
+                  f"kcov reported no covered lines in {summary} "
+                  f"({covered}/{total}, files={len(files)})"
+              )
+          percent = round(100 * covered / total)
+          if percent >= 90:
+              color = "brightgreen"
+          elif percent >= 75:
+              color = "yellow"
+          elif percent >= 60:
+              color = "orange"
+          else:
+              color = "red"
+          badge = {
+              "schemaVersion": 1,
+              "label": "coverage",
+              "message": f"{percent}%",
+              "color": color,
+          }
+          Path(".github/coverage.json").write_text(json.dumps(badge, indent=2) + "\n")
+          print(f"coverage {percent}% from {summary}")
+          PY
+
+      - name: Publish the badge
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        working-directory: zurl
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/coverage.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update the coverage badge"
+          git push

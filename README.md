@@ -6,6 +6,8 @@
 
 <p align="center">
   <a href="https://ziglang.org/download/"><img alt="Zig 0.16.0" src="https://img.shields.io/badge/zig-0.16.0-f7a41d.svg" /></a>
+  <a href="https://github.com/dbrrt/zurl/actions/workflows/ci.yml"><img alt="tests" src="https://img.shields.io/github/actions/workflow/status/dbrrt/zurl/ci.yml?branch=main&label=tests" /></a>
+  <a href="https://github.com/dbrrt/zurl/actions/workflows/coverage.yml"><img alt="coverage" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dbrrt/zurl/main/.github/coverage.json" /></a>
 </p>
 
 <p align="center">
@@ -51,6 +53,7 @@ A checkout uses the install commands, then these tasks.
 | Task | Description |
 | --- | --- |
 | `zig build test` | Run the tests |
+| `zig build coverage` | The same tests under kcov. Needs `kcov` on `PATH` |
 | `zig build run` | Run zurl |
 
 ## Benchmarks

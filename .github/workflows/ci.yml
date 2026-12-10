@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: zurl
+
+      - uses: actions/checkout@v7
+        with:
+          repository: dbrrt/bolt
+          path: bolt
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+
+      - working-directory: zurl
+        run: zig build test

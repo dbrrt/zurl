@@ -35,4 +35,21 @@ pub fn build(b: *std.Build) void {
     const run_tests = b.addRunArtifact(tests);
     const test_step = b.step("test", "Run tests");
     test_step.dependOn(&run_tests.step);
+
+    // kcov writes one report under kcov-output/. The null slot is the test binary.
+    // The self-hosted x86_64 backend emits debug info kcov cannot map, so this
+    // binary uses LLVM. The other steps keep the default backend.
+    const covered = b.addTest(.{
+        .root_module = exe.root_module,
+        .use_llvm = true,
+    });
+    covered.setExecCmd(&.{
+        "kcov",
+        "--include-pattern=/zurl/src/",
+        "--exclude-pattern=/lib/std",
+        "kcov-output",
+        null,
+    });
+    const coverage_step = b.step("coverage", "Run tests under kcov and write kcov-output/");
+    coverage_step.dependOn(&b.addRunArtifact(covered).step);
 }

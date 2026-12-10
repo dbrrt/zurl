@@ -1,5 +1,6 @@
 .zig-cache/
 zig-out/
+kcov-output/
 apps/site/node_modules/
 apps/site/dist/
 apps/site/.astro/
