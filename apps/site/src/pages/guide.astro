@@ -3,6 +3,7 @@ import CodeBlock from "../components/CodeBlock.astro";
 import DocsNav from "../components/DocsNav.astro";
 import Base from "../layouts/Base.astro";
 import { highlight } from "../lib/highlight";
+import { url } from "../lib/url";
 import {
   fetchBody,
   fetchCommand,
@@ -27,7 +28,7 @@ import {
     <h1 class="sr-only">Guide</h1>
 
     <h2 id="install">Install</h2>
-    <p>Download the macOS, Linux, or Windows archive from the <a href="https://github.com/dbrrt/zurl/releases">releases</a> page. Linux binaries are statically linked.</p>
+    <p><a href={url("download/")}>Download</a> the macOS, Linux, or Windows archive. Linux binaries are statically linked.</p>
     <p>Zig 0.16.0 is required to build from source. The binary is <span class="mono">zig-out/bin/zurl</span>.</p>
     <CodeBlock label="Shell" copy={installCommand} code={highlight(installCommand, "shell")} />
 

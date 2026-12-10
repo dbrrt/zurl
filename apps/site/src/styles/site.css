@@ -504,8 +504,100 @@ code, .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monos
   font-size: 0.92rem;
 }
 
-.install-note a {
-  color: inherit;
+.download {
+  padding: 3.5rem 0 4rem;
+}
+
+.download h1 {
+  margin: 0;
+  font-size: clamp(2.15rem, 4vw, 2.85rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-align: center;
+}
+
+.download .lead,
+.download .note {
+  max-width: 36rem;
+  margin: 0.85rem auto 0;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.download .note { margin-top: 0.45rem; }
+.downloads + .note { margin-top: 1.35rem; }
+
+.downloads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.downloads li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.35rem 1.2rem 1.2rem;
+  background: linear-gradient(160deg, #ffffff 0%, #fcfcfd 60%, #f7f8fa 100%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(15, 23, 42, 0.04),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 10px 24px -10px rgba(15, 23, 42, 0.16),
+    0 22px 40px -22px rgba(15, 23, 42, 0.18);
+}
+
+.downloads h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.downloads .hint {
+  margin: -0.25rem 0 0.15rem;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.downloads .dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.downloads .dl:hover {
+  border-color: rgba(84, 104, 255, 0.55);
+  color: var(--ink);
+}
+
+.downloads .dl span:first-child { font-weight: 600; }
+
+.downloads .file {
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="dark"] .downloads li {
+  background: linear-gradient(160deg, #181a2e 0%, #16182c 60%, #15172a 100%);
+  border-color: rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px -10px rgba(0, 0, 0, 0.5), 0 22px 40px -22px rgba(0, 0, 0, 0.5);
 }
 
 .terminal {
@@ -875,6 +967,9 @@ th {
   }
   .proof .block.night { border-left: 0; border-top: 1px solid var(--line); }
   .proof pre { font-size: 0.74rem; line-height: 1.32; }
+  .download { padding: 1.6rem 0 2.5rem; }
+  .download h1 { font-size: 2.05rem; }
+  .downloads { grid-template-columns: minmax(0, 1fr); margin-top: 1.25rem; }
   .install-section { padding: 0.2rem 0 1rem; }
   .install-block { max-width: none; }
   .section { padding: 2.75rem 0; }

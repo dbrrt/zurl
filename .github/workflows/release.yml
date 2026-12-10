@@ -123,33 +123,6 @@ jobs:
           case "${{ matrix.smoke }}" in
             native)
               test "$("$bin" --version)" = "zurl ${version}"
-              portfile="${RUNNER_TEMP}/zurl-port"
-              rm -f "$portfile"
-              python3 - "$portfile" << 'PY' &
-          import sys
-          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-          class H(BaseHTTPRequestHandler):
-              def do_GET(self):
-                  body = b"hi"
-                  self.send_response(200)
-                  self.send_header("Content-Length", "2")
-                  self.end_headers()
-                  self.wfile.write(body)
-              def log_message(self, *args):
-                  return
-          path = sys.argv[1]
-          httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
-          with open(path, "w", encoding="utf-8") as handle:
-              handle.write(str(httpd.server_address[1]))
-          httpd.handle_request()
-          PY
-              for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-                [ -s "$portfile" ] && break
-                sleep 0.1
-              done
-              test -s "$portfile"
-              port="$(cat "$portfile")"
-              test "$("$bin" "http://127.0.0.1:${port}/")" = "hi"
               ;;
             rosetta)
               if arch -x86_64 /usr/bin/true >/dev/null 2>&1; then

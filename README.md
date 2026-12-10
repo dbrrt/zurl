@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://dbrrt.github.io/zurl/">Docs</a> ·
+  <a href="https://dbrrt.github.io/zurl/download/">Download</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from source</a> ·
@@ -25,7 +26,7 @@ zurl http://127.0.0.1:8080/a/b?x=1
 
 ## Install
 
-Download the macOS, Linux, or Windows archive from the [releases](https://github.com/dbrrt/zurl/releases) page. Linux binaries are statically linked.
+Download the macOS, Linux, or Windows archive from the [download page](https://dbrrt.github.io/zurl/download/). Linux binaries are statically linked.
 
 Zig 0.16.0 is required to build from source. The same steps are in the [install guide](https://dbrrt.github.io/zurl/guide/#install).
 

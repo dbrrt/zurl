@@ -1,0 +1,32 @@
+---
+import Base from "../layouts/Base.astro";
+import { checksums, platforms, releaseVersion } from "../lib/downloads";
+import { url } from "../lib/url";
+---
+
+<Base
+  title="Download — zurl"
+  description="Download zurl 0.0.0 for macOS, Linux, and Windows."
+  mainClass="wrap download"
+>
+  <h1>Download zurl {releaseVersion}</h1>
+  <p class="lead">Pick the archive for this machine.</p>
+  <ul class="downloads">
+    {
+      platforms.map((platform) => (
+        <li>
+          <h2>{platform.name}</h2>
+          {platform.note && <p class="hint">{platform.note}</p>}
+          {platform.archives.map((item) => (
+            <a class="dl" href={item.href}>
+              <span>{item.label}</span>
+              <span class="file">{item.file}</span>
+            </a>
+          ))}
+        </li>
+      ))
+    }
+  </ul>
+  <p class="note">Each archive contains <span class="mono">zurl</span> or <span class="mono">zurl.exe</span>. <a href={checksums}>SHA256SUMS</a> lists the archive hashes.</p>
+  <p class="note"><a href={url("guide/#install")}>Build from source</a> with Zig 0.16.0.</p>
+</Base>

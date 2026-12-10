@@ -3,6 +3,7 @@ import { isCurrent, url } from "../lib/url";
 
 const home = isCurrent(Astro.url.pathname);
 const docs = isCurrent(Astro.url.pathname, "guide/") || isCurrent(Astro.url.pathname, "reference/");
+const download = isCurrent(Astro.url.pathname, "download/");
 const install = home ? "#install" : url("#install");
 ---
 
@@ -11,6 +12,7 @@ const install = home ? "#install" : url("#install");
     <a class="mark" href={url()} aria-current={home ? "page" : undefined}>zurl</a>
     <div class="top-right">
       <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href={url("download/")} aria-current={download ? "page" : undefined}>Download</a>
         <a href={install}>Install</a>
         <a href={url("guide/")} aria-current={docs ? "page" : undefined}>Docs</a>
         <a class="button button-small" href="https://github.com/dbrrt/zurl">GitHub</a>
