@@ -1,6 +1,6 @@
 import { version } from "./version";
 
-const product = "Pass one URL and zurl writes the response body.";
+const product = "Pass one URL and zURL writes the response body.";
 
 /** Absolute public URL for this page, without a query string or hash. */
 export function absolutePage(site: URL, pathname: string): string {
@@ -28,7 +28,7 @@ export function structuredData(input: {
       {
         "@type": "WebSite",
         "@id": `${input.home}#website`,
-        name: "zurl",
+        name: "zURL",
         url: input.home,
         description: product,
         inLanguage: "en",
@@ -36,7 +36,7 @@ export function structuredData(input: {
       {
         "@type": "SoftwareSourceCode",
         "@id": `${input.home}#software`,
-        name: "zurl",
+        name: "zURL",
         description: product,
         url: input.home,
         codeRepository: "https://github.com/dbrrt/zurl",

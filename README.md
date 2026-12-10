@@ -1,4 +1,4 @@
-<h1 align="center">zurl</h1>
+<h1 align="center">zURL</h1>
 
 <p align="center">
 <b>Fastest library for transferring data with URLs.</b>
@@ -40,7 +40,7 @@ The binary is `zig-out/bin/zurl`.
 
 ## Features
 
-- One http or https URL. zurl writes the response body.
+- One http or https URL. zURL writes the response body.
 - A finished transfer exits 0. A redirect is not followed.
 - A chunked body is written as the decoded bytes.
 - `--grpc` and a `/Service/Method` URL write the reply message.
@@ -64,7 +64,7 @@ A checkout uses the install commands, then these tasks.
 
 Timed as one request then exit, a cell is the p50 against curl 8.7.1, not a ranking.
 
-| Workload | zurl 0.0.0 | curl 8.7.1 |
+| Workload | zURL 0.0.0 | curl 8.7.1 |
 | --- | --- | --- |
 | `--version` | 1.93 ms | 5.49 ms |
 | GET, 13 bytes | 2.19 ms | 5.96 ms |

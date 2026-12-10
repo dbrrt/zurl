@@ -19,8 +19,8 @@ import {
 ---
 
 <Base
-  title="Guide — zurl"
-  description="Build zurl, fetch one URL, and make one gRPC call."
+  title="Guide — zURL"
+  description="Build zURL, fetch one URL, and make one gRPC call."
   mainClass="wrap guide"
 >
   <DocsNav page="guide" />
@@ -34,7 +34,7 @@ import {
     <CodeBlock label="Shell" copy={installCommand} code={highlight(installCommand, "shell")} />
 
     <h2 id="fetch">Fetch</h2>
-    <p>Pass one http or https URL. zurl writes the response body and exits 0.</p>
+    <p>Pass one http or https URL. zURL writes the response body and exits 0.</p>
     <CodeBlock label="Shell" copy={fetchCommand} code={highlight(fetchCommand, "shell")} />
     <p>A server that answers <span class="mono">{fetchBody}</span> writes <span class="mono">{fetchBody}</span>. A 404 still writes its body. A redirect is written and is not followed.</p>
     <p><span class="mono">{versionCommand}</span> prints <span class="mono">{versionLine}</span> and exits 0.</p>
@@ -44,7 +44,7 @@ import {
     <CodeBlock label="Request" copy={requestSample} code={highlight(requestSample, "shell")} />
 
     <h2 id="grpc">gRPC</h2>
-    <p>Pass <span class="mono">--grpc</span> and a path of <span class="mono">/Service/Method</span>. zurl writes the reply message.</p>
+    <p>Pass <span class="mono">--grpc</span> and a path of <span class="mono">/Service/Method</span>. zURL writes the reply message.</p>
     <CodeBlock label="Shell" copy={grpcCommand} code={highlight(grpcCommand, "shell")} />
     <p>The URL is http. A non-zero status still writes the message, then exits 22.</p>
 
@@ -58,6 +58,6 @@ import {
     <p>http and https are the schemes. Another scheme exits 1. A username or password in the URL exits 3.</p>
     <p>A completed response exits 0, including 404 and 302. The redirect target is not requested.</p>
     <p>https checks the server against the system trust store. A rejected server exits 60 and writes no body.</p>
-    <p>zurl reads no config file, cookie jar, or proxy variables.</p>
+    <p>zURL reads no config file, cookie jar, or proxy variables.</p>
   </article>
 </Base>
