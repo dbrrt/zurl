@@ -1468,7 +1468,7 @@ html:not([data-protocol]) .proto.proto-ready .proto-opt { background: transparen
   flex: 1 1 auto;
   min-height: 0;
 }
-.proof-body[hidden] { display: none; }
+.proof:has(.proof-tabs) .proof-body[hidden] { display: none; }
 .proof-stack {
   display: flex;
   flex-direction: column;
