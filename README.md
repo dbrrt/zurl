@@ -13,7 +13,6 @@
 
 <p align="center">
   <a href="https://dbrrt.github.io/zurl/">Docs</a> ·
-  <a href="https://dbrrt.github.io/zurl/download/">Download</a> ·
   <a href="#install">Install</a> ·
   <a href="#features">Features</a> ·
   <a href="#build-from-source">Build from source</a> ·
